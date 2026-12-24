@@ -1,0 +1,43 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog · 文章首页</title>
+  <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'blogs:index' %}">Blog<span>记录与分享</span></a>
+    <a class="admin-link" href="{% url 'admin:index' %}">管理后台 ↗</a>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">PUBLIC JOURNAL</p>
+      <h1>把想法写下来。</h1>
+      <p>这里收录每一位作者的记录。所有文章公开阅读，按创建时间由早到晚排列。</p>
+      <span class="count">共 {{ posts|length }} 篇文章</span>
+    </section>
+    <section aria-label="文章列表" class="posts">
+      {% for post in posts %}
+      <article class="post">
+        <div class="post-meta">
+          <span>{{ post.owner.get_username }}</span>
+          <span aria-hidden="true">·</span>
+          <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年m月d日 H:i" }}</time>
+        </div>
+        <h2>{{ post.title }}</h2>
+        <div class="post-text">{{ post.text|linebreaksbr }}</div>
+      </article>
+      {% empty %}
+      <div class="empty-state">
+        <h2>还没有文章</h2>
+        <p>第一篇记录，等你开启。管理员可以登录后台发布文章。</p>
+      </div>
+      {% endfor %}
+    </section>
+  </main>
+  <footer>Blog · 每一篇记录，都有自己的作者。</footer>
+</body>
+</html>
