@@ -1,10 +1,5 @@
 {% extends 'blogs/base.html' %}
-{% block title %}无权编辑 · Blog{% endblock %}
+{% block title %}无权编辑 · 校园手记{% endblock %}
 {% block content %}
-<section class="form-card">
-  <p class="eyebrow">403 · FORBIDDEN</p>
-  <h1>只能编辑自己的文章</h1>
-  <p>你可以阅读这篇文章，但没有修改权限。</p>
-  <a href="{% url 'blogs:index' %}">返回首页 →</a>
-</section>
+<section class="error-page"><div class="error-art" aria-hidden="true">403<span>这页文字，有自己的主人。</span></div><div class="error-copy"><span class="section-label">保留每一位作者的表达</span><h1>只能编辑自己的文章</h1><p>你可以阅读这篇文章，但没有修改权限。<br>不如回到广场继续读，或写下属于自己的故事。</p><div class="form-actions"><a class="button" href="{% url 'blogs:index' %}">返回文章广场</a>{% if user.is_authenticated %}<a class="text-link" href="{% url 'blogs:new_post' %}">写自己的文章</a>{% endif %}</div></div></section>
 {% endblock %}

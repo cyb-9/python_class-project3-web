@@ -1,16 +1,13 @@
 {% extends 'blogs/base.html' %}
-{% block title %}登录 · Blog{% endblock %}
+{% block title %}登录 · 校园手记{% endblock %}
 {% block content %}
-<section class="form-card">
-  <p class="eyebrow">WELCOME BACK</p>
-  <h1>登录</h1>
-  <p class="form-intro">继续记录你的想法。</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <input type="hidden" name="next" value="{{ next }}">
-    <div class="form-actions"><button class="button" type="submit">登录</button></div>
-  </form>
-  <p class="form-note">还没有账号？<a href="{% url 'blogs:register' %}">注册账号</a></p>
-</section>
+<div class="auth-layout">
+  {% include 'blogs/includes/auth_aside.html' %}
+  <section class="auth-form-panel" aria-labelledby="login-title">
+    <span class="section-label">继续你的记录</span><h1 id="login-title">欢迎回来。</h1><p class="form-intro">登录后，接着写下那些值得记住的事。</p>
+    <form method="post" class="account-form">{% csrf_token %}{% include 'blogs/includes/form_fields.html' %}<input type="hidden" name="next" value="{{ next }}"><button class="button button-block" type="submit">登录</button></form>
+    <p class="form-note">第一次来？<a href="{% url 'blogs:register' %}">注册一个账号</a></p>
+    <div class="form-footnote">只想看看？<a href="{% url 'blogs:index' %}">无需登录，直接阅读</a></div>
+  </section>
+</div>
 {% endblock %}

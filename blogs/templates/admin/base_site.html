@@ -1,0 +1,5 @@
+{% extends 'admin/base_site.html' %}
+{% load static %}
+{% block title %}{{ title }} | 校园手记管理后台{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">校园手记 <span class="admin-brand-note">/ Blog 管理后台</span></a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'blogs/admin.css' %}">{% endblock %}

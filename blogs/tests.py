@@ -282,6 +282,58 @@ class FrontendPostTests(TestCase):
 
 
 class CsrfTests(TestCase):
+    def test_complete_frontend_journey_with_rendered_csrf_forms(self):
+        """Exercise the rendered forms with CSRF checking enabled throughout."""
+        client = Client(enforce_csrf_checks=True)
+        password = 'Campus-Journal-84!Blue'
+
+        def token():
+            return client.cookies['csrftoken'].value
+
+        register_url = reverse('blogs:register')
+        self.assertContains(client.get(register_url), 'csrfmiddlewaretoken')
+        response = client.post(register_url, {
+            'username': 'campus_author', 'password1': password, 'password2': password,
+            'csrfmiddlewaretoken': token(),
+        })
+        self.assertRedirects(response, reverse('blogs:index'))
+        new_url = reverse('blogs:new_post')
+        self.assertContains(client.get(new_url), 'csrfmiddlewaretoken')
+        response = client.post(new_url, {
+            'title': '校园里的新发现', 'text': '从课堂外的小事开始记录。',
+            'csrfmiddlewaretoken': token(),
+        })
+        self.assertRedirects(response, reverse('blogs:index'))
+        post = BlogPost.objects.get()
+        edit_url = reverse('blogs:edit_post', args=[post.pk])
+        self.assertContains(client.get(edit_url), '校园里的新发现')
+        response = client.post(edit_url, {
+            'title': '', 'text': '保留输入', 'csrfmiddlewaretoken': token(),
+        })
+        self.assertContains(response, 'errorlist')
+        self.assertContains(response, '保留输入')
+        response = client.post(edit_url, {
+            'title': '校园里的新发现', 'text': '修改后的校园手记。',
+            'csrfmiddlewaretoken': token(),
+        })
+        self.assertRedirects(response, reverse('blogs:index'))
+        self.assertRedirects(client.post(reverse('blogs:logout'), {
+            'csrfmiddlewaretoken': token(),
+        }), reverse('blogs:index'))
+        self.assertContains(client.get(reverse('blogs:index')), '修改后的校园手记。')
+        client.get(register_url)
+        client.post(register_url, {
+            'username': 'campus_reader', 'password1': password, 'password2': password,
+            'csrfmiddlewaretoken': token(),
+        })
+        response = client.post(edit_url, {
+            'title': '不能修改', 'text': '不能修改', 'csrfmiddlewaretoken': token(),
+        })
+        self.assertEqual(response.status_code, 403)
+        self.assertContains(response, '只能编辑自己的文章', status_code=403)
+        post.refresh_from_db()
+        self.assertEqual(post.text, '修改后的校园手记。')
+
     def test_all_mutating_forms_require_csrf_token(self):
         client = Client(enforce_csrf_checks=True)
         for name in ['register', 'login']:

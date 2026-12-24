@@ -1,17 +1,20 @@
 {% extends 'blogs/base.html' %}
-{% block title %}{% if editing %}编辑文章{% else %}写文章{% endif %} · Blog{% endblock %}
+{% load static %}
+{% block title %}{% if editing %}编辑文章{% else %}写文章{% endif %} · 校园手记{% endblock %}
 {% block content %}
-<section class="form-card">
-  <p class="eyebrow">YOUR JOURNAL</p>
-  <h1>{% if editing %}编辑文章{% else %}写一篇新文章{% endif %}</h1>
-  <p class="form-intro">发布的文章对所有人公开，只有你能在前台编辑。</p>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <div class="form-actions">
-      <button class="button" type="submit">{% if editing %}保存修改{% else %}发布文章{% endif %}</button>
-      <a href="{% url 'blogs:index' %}">取消，返回首页</a>
-    </div>
-  </form>
-</section>
+<a class="back-link" href="{% url 'blogs:index' %}">← 回到文章广场</a>
+<div class="editor-heading"><div><span class="section-label">给想法一点生长的空间</span><h1>{% if editing %}再打磨一下这篇记录。{% else %}今天，想写点什么？{% endif %}</h1></div><span class="public-badge"><span class="status-dot" aria-hidden="true"></span>公开发布</span></div>
+<div class="editor-layout">
+  <section class="editor-paper" aria-label="{% if editing %}编辑文章{% else %}新增文章{% endif %}">
+    <form method="post" class="editor-form">
+      {% csrf_token %}{{ form.non_field_errors }}
+      <div class="editor-title-field"><div class="field-heading"><label for="{{ form.title.id_for_label }}">文章标题</label><span class="field-counter" id="title-count">最多 200 字</span></div>{{ form.title.errors }}{{ form.title }}</div>
+      <div class="editor-body-field"><label for="{{ form.text.id_for_label }}">正文</label>{{ form.text.errors }}{{ form.text }}</div>
+      <div class="editor-status"><span>作者：{{ user.get_username }}</span><span id="body-count">写下你的第一句话吧</span></div>
+      <div class="form-actions"><button class="button" type="submit">{% if editing %}保存修改{% else %}发布文章{% endif %} <span aria-hidden="true">↗</span></button><a class="button button-quiet" href="{% url 'blogs:index' %}">取消，返回首页</a></div>
+    </form>
+  </section>
+  <aside class="writing-guide"><span class="guide-symbol" aria-hidden="true">✳</span><h2>不用写得很大，<br>从真实的小事开始。</h2><p>一次有趣的课堂讨论，一本刚读完的书，或是今天走过的那条小路。</p><hr><h3>发布前，想一想</h3><ul><li>标题是否表达了你想说的事？</li><li>分段会让文字更好读。</li><li>避免写入自己或他人的隐私。</li></ul><p class="writing-reminder">文章发布后公开可见。你可以随时回来修改；离开前记得{% if editing %}保存修改{% else %}发布文章{% endif %}。</p></aside>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'blogs/editor.js' %}" defer></script>{% endblock %}

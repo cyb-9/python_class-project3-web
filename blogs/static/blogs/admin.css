@@ -1,0 +1,22 @@
+/* Keep Django admin's controls, responsive layout and light/dark theme behavior. */
+html[data-theme="light"], :root {
+  --primary: #175543;
+  --secondary: #175543;
+  --accent: #f4d57b;
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --breadcrumbs-bg: #e7f1ea;
+  --breadcrumbs-fg: #19332d;
+  --breadcrumbs-link-fg: #175543;
+  --link-fg: #175543;
+  --link-hover-color: #103f32;
+  --button-bg: #175543;
+  --button-hover-bg: #103f32;
+  --default-button-bg: #175543;
+  --default-button-hover-bg: #103f32;
+}
+#header { padding-top: 22px; padding-bottom: 22px; }
+#site-name { font-family: "Microsoft YaHei", sans-serif; font-size: 23px; font-weight: 600; }
+.admin-brand-note { font-size: 12px; font-weight: 400; }
+html[data-theme="dark"] { --breadcrumbs-bg: #183e32; --breadcrumbs-fg: #d2e3d7; --breadcrumbs-link-fg: #d2e3d7; --link-fg: #9ed8be; }
+@media (prefers-color-scheme: dark) { html[data-theme="auto"] { --breadcrumbs-bg: #183e32; --breadcrumbs-fg: #d2e3d7; --breadcrumbs-link-fg: #d2e3d7; --link-fg: #9ed8be; } }

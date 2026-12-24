@@ -1,0 +1,5 @@
+{% extends 'blogs/base.html' %}
+{% block title %}页面未找到 · 校园手记{% endblock %}
+{% block content %}
+<section class="error-page"><div class="error-art" aria-hidden="true">404<span>好像翻到了空白的一页。</span></div><div class="error-copy"><span class="section-label">换一页，继续读</span><h1>这篇记录暂时找不到了。</h1><p>地址可能有误，或文章已经被移除。<br>回到文章广场，看看其他人的故事吧。</p><div class="form-actions"><a class="button" href="{% url 'blogs:index' %}">返回文章广场</a></div></div></section>
+{% endblock %}

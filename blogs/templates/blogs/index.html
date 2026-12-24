@@ -1,30 +1,33 @@
 {% extends 'blogs/base.html' %}
 {% block content %}
-    <section class="intro">
-      <p class="eyebrow">PUBLIC JOURNAL</p>
-      <h1>把想法写下来。</h1>
-      <p>这里收录每一位作者的记录。所有文章公开阅读，按创建时间由早到晚排列。</p>
-      <span class="count">共 {{ posts|length }} 篇文章</span>
-    </section>
-    <section aria-label="文章列表" class="posts">
+<section class="hero" aria-labelledby="home-title">
+  <div class="hero-copy">
+    <span class="section-label"><span class="status-dot" aria-hidden="true"></span>一个属于我们的写作角落</span>
+    <h1 id="home-title">课本之外，<br>还有值得写下的生活。</h1>
+    <p>课堂上的灵光一现，散步时的胡思乱想。<br class="desktop-break">在这里，留下你的观察，也读一读别人的日常。</p>
+    <div class="hero-actions"><a class="button" href="{% url 'blogs:new_post' %}">写下我的一篇 <span aria-hidden="true">↗</span></a><a class="text-link" href="#articles">先读一读</a></div>
+  </div>
+  {% include 'blogs/includes/notebook.html' %}
+</section>
+<div class="community-layout">
+  <section id="articles" class="reading-room" aria-labelledby="articles-title">
+    <div class="section-heading"><div><span class="section-label">每一篇，都有自己的声音</span><h2 id="articles-title">文章广场 <span class="count">{{ posts|length }} 篇</span></h2></div><span class="sort-note">按发布时间 · 从早到晚</span></div>
+    <div class="posts">
       {% for post in posts %}
-      <article class="post">
-        <div class="post-meta">
-          <span>{{ post.owner.get_username }}</span>
-          <span aria-hidden="true">·</span>
-          <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年m月d日 H:i" }}</time>
-        </div>
-        <h2>{{ post.title }}</h2>
+      <article class="post" id="post-{{ post.pk }}">
+        <div class="post-meta"><span class="avatar" aria-hidden="true">{{ post.owner.get_username|first|upper }}</span><div class="author-info"><span class="author-name">{{ post.owner.get_username }}</span><time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年m月d日 H:i" }}</time></div>{% if user.is_authenticated and post.owner_id == user.pk %}<span class="own-badge">我的文章</span>{% endif %}</div>
+        <h3>{{ post.title }}</h3>
         <div class="post-text">{{ post.text|linebreaksbr }}</div>
-        {% if user.is_authenticated and post.owner_id == user.pk %}
-          <a class="edit-link" href="{% url 'blogs:edit_post' post.pk %}">编辑文章 →</a>
-        {% endif %}
+        {% if user.is_authenticated and post.owner_id == user.pk %}<div class="post-actions"><a class="edit-link" href="{% url 'blogs:edit_post' post.pk %}">编辑文章 <span aria-hidden="true">↗</span></a></div>{% endif %}
       </article>
       {% empty %}
-      <div class="empty-state">
-        <h2>还没有文章</h2>
-        <p>第一篇记录，等你开启。注册并登录后，即可发布自己的文章。</p>
-      </div>
+      <div class="empty-state"><span class="empty-symbol" aria-hidden="true">✎</span><h3>还没有文章</h3><p>不必等一个特别的日子。<br>从今天的一件小事开始，写下这里的第一篇。</p><a class="button" href="{% url 'blogs:new_post' %}">写第一篇文章</a></div>
       {% endfor %}
-    </section>
+    </div>
+  </section>
+  <aside class="community-sidebar" aria-label="社区介绍与写作提示">
+    <section class="welcome-note"><span class="note-tab">写给路过的你</span><h2>小小日常，<br>也值得被看见。</h2><p>这里没有标准答案。写一次尝试、一点收获，或一个还没想明白的问题。</p><div class="note-line"></div><p class="note-signature">让文字，成为相遇的开始。</p></section>
+    <section class="community-guide"><h2>在这里，安心表达</h2><ul><li><span aria-hidden="true">○</span><div><strong>阅读向所有人开放</strong><p>不登录，也能读到全部文章。</p></div></li><li><span aria-hidden="true">✎</span><div><strong>你的文章，由你修改</strong><p>登录后发布，随时回来补充想法。</p></div></li><li><span aria-hidden="true">♡</span><div><strong>分享时，多一份体谅</strong><p>尊重他人的表达，也保护个人隐私。</p></div></li></ul></section>
+  </aside>
+</div>
 {% endblock %}

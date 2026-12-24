@@ -4,35 +4,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Blog · 文章首页{% endblock %}</title>
+  <meta name="theme-color" content="#175543">
+  <title>{% block title %}校园手记 · Blog{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
   <header class="site-header">
-    <a class="brand" href="{% url 'blogs:index' %}">Blog<span>记录与分享</span></a>
+    <a class="brand" href="{% url 'blogs:index' %}" aria-label="校园手记 Blog 首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">校园手记<small>Blog / 把日常写成故事</small></span></a>
     <nav class="site-nav" aria-label="主导航">
+      <a class="nav-home" href="{% url 'blogs:index' %}" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}>文章广场</a>
       {% if user.is_authenticated %}
-        <span class="current-user">{{ user.get_username }}</span>
-        <a href="{% url 'blogs:new_post' %}">写文章</a>
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">管理后台 ↗</a>{% endif %}
-        <form method="post" action="{% url 'blogs:logout' %}" class="inline-form">
-          {% csrf_token %}
-          <button class="link-button" type="submit">退出</button>
-        </form>
+        <span class="current-user"><span class="avatar avatar-small" aria-hidden="true">{{ user.get_username|first|upper }}</span><span>{{ user.get_username }}</span></span>
+        {% if user.is_staff %}<a class="admin-link" href="{% url 'admin:index' %}">管理后台</a>{% endif %}
+        <form method="post" action="{% url 'blogs:logout' %}" class="inline-form">{% csrf_token %}<button class="link-button" type="submit">退出</button></form>
+        <a class="button button-small" href="{% url 'blogs:new_post' %}"><span aria-hidden="true">＋</span> 写文章</a>
       {% else %}
         <a href="{% url 'blogs:login' %}">登录</a>
-        <a href="{% url 'blogs:register' %}">注册</a>
+        <a class="button button-small" href="{% url 'blogs:register' %}">注册，开始记录</a>
       {% endif %}
     </nav>
   </header>
-  <main>
-    {% if messages %}
-      <div aria-live="polite">
-        {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
-      </div>
-    {% endif %}
+  <main id="main-content" tabindex="-1">
+    {% if messages %}<div aria-live="polite">{% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Blog · 每一篇记录，都有自己的作者。</footer>
+  <footer class="site-footer"><a href="{% url 'blogs:index' %}">校园手记 / Blog</a><span>认真生活，自由表达。</span><span>所有文章公开阅读，故事属于每一位作者。</span></footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>
