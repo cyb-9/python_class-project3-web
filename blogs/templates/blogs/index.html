@@ -1,18 +1,5 @@
-{% load static %}
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blog · 文章首页</title>
-  <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="{% url 'blogs:index' %}">Blog<span>记录与分享</span></a>
-    <a class="admin-link" href="{% url 'admin:index' %}">管理后台 ↗</a>
-  </header>
-  <main>
+{% extends 'blogs/base.html' %}
+{% block content %}
     <section class="intro">
       <p class="eyebrow">PUBLIC JOURNAL</p>
       <h1>把想法写下来。</h1>
@@ -29,15 +16,15 @@
         </div>
         <h2>{{ post.title }}</h2>
         <div class="post-text">{{ post.text|linebreaksbr }}</div>
+        {% if user.is_authenticated and post.owner_id == user.pk %}
+          <a class="edit-link" href="{% url 'blogs:edit_post' post.pk %}">编辑文章 →</a>
+        {% endif %}
       </article>
       {% empty %}
       <div class="empty-state">
         <h2>还没有文章</h2>
-        <p>第一篇记录，等你开启。管理员可以登录后台发布文章。</p>
+        <p>第一篇记录，等你开启。注册并登录后，即可发布自己的文章。</p>
       </div>
       {% endfor %}
     </section>
-  </main>
-  <footer>Blog · 每一篇记录，都有自己的作者。</footer>
-</body>
-</html>
+{% endblock %}

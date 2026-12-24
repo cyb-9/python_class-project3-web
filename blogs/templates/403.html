@@ -1,0 +1,10 @@
+{% extends 'blogs/base.html' %}
+{% block title %}无权编辑 · Blog{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">403 · FORBIDDEN</p>
+  <h1>只能编辑自己的文章</h1>
+  <p>你可以阅读这篇文章，但没有修改权限。</p>
+  <a href="{% url 'blogs:index' %}">返回首页 →</a>
+</section>
+{% endblock %}

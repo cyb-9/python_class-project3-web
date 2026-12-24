@@ -1,0 +1,16 @@
+{% extends 'blogs/base.html' %}
+{% block title %}登录 · Blog{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">WELCOME BACK</p>
+  <h1>登录</h1>
+  <p class="form-intro">继续记录你的想法。</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-actions"><button class="button" type="submit">登录</button></div>
+  </form>
+  <p class="form-note">还没有账号？<a href="{% url 'blogs:register' %}">注册账号</a></p>
+</section>
+{% endblock %}

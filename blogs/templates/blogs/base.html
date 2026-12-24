@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Blog · 文章首页{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'blogs/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'blogs:index' %}">Blog<span>记录与分享</span></a>
+    <nav class="site-nav" aria-label="主导航">
+      {% if user.is_authenticated %}
+        <span class="current-user">{{ user.get_username }}</span>
+        <a href="{% url 'blogs:new_post' %}">写文章</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">管理后台 ↗</a>{% endif %}
+        <form method="post" action="{% url 'blogs:logout' %}" class="inline-form">
+          {% csrf_token %}
+          <button class="link-button" type="submit">退出</button>
+        </form>
+      {% else %}
+        <a href="{% url 'blogs:login' %}">登录</a>
+        <a href="{% url 'blogs:register' %}">注册</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% if messages %}
+      <div aria-live="polite">
+        {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Blog · 每一篇记录，都有自己的作者。</footer>
+</body>
+</html>

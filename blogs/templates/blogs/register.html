@@ -1,0 +1,15 @@
+{% extends 'blogs/base.html' %}
+{% block title %}注册 · Blog{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">START YOUR JOURNAL</p>
+  <h1>注册账号</h1>
+  <p class="form-intro">注册后即可发布文章，编辑自己的记录。</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="form-actions"><button class="button" type="submit">注册并登录</button></div>
+  </form>
+  <p class="form-note">已有账号？<a href="{% url 'blogs:login' %}">前往登录</a></p>
+</section>
+{% endblock %}

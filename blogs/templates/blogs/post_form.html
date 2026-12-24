@@ -1,0 +1,17 @@
+{% extends 'blogs/base.html' %}
+{% block title %}{% if editing %}编辑文章{% else %}写文章{% endif %} · Blog{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="eyebrow">YOUR JOURNAL</p>
+  <h1>{% if editing %}编辑文章{% else %}写一篇新文章{% endif %}</h1>
+  <p class="form-intro">发布的文章对所有人公开，只有你能在前台编辑。</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="form-actions">
+      <button class="button" type="submit">{% if editing %}保存修改{% else %}发布文章{% endif %}</button>
+      <a href="{% url 'blogs:index' %}">取消，返回首页</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
