@@ -2,6 +2,14 @@ from django.conf import settings
 from django.db import models
 
 
+class Profile(models.Model):
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile',
+    )
+    nickname = models.CharField('昵称', max_length=40, blank=True)
+    avatar = models.ImageField('头像', upload_to='avatars/%Y/%m/', blank=True)
+
+
 class Tag(models.Model):
     name = models.CharField('标签名称', max_length=40, unique=True)
 
@@ -47,6 +55,16 @@ class Favorite(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=['user', 'post'], name='unique_post_favorite'),
+        ]
+
+
+class Like(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    post = models.ForeignKey(BlogPost, on_delete=models.CASCADE, related_name='likes')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'post'], name='unique_post_like'),
         ]
 
 

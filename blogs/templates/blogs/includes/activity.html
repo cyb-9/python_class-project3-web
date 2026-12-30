@@ -1,0 +1,21 @@
+<div class="post-activity" aria-label="文章互动">
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'blogs:update_like' post.pk %}">
+    {% csrf_token %}
+    {% if show_activity %}
+      <input type="hidden" name="source" value="index">
+      <input type="hidden" name="q" value="{{ query }}">
+      {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag.pk }}">{% endif %}
+    {% endif %}
+    <button class="activity-chip like-button" name="action" value="{% if post.liked %}remove{% else %}add{% endif %}" aria-pressed="{{ post.liked|yesno:'true,false' }}">
+      <span aria-hidden="true">{% if post.liked %}♥{% else %}♡{% endif %}</span>
+      点赞 <span>{{ post.like_count }}</span>
+    </button>
+  </form>
+  {% else %}
+    {% url 'blogs:post_detail' post.pk as detail_url %}
+    <a class="activity-chip" title="登录后可以点赞" href="{% url 'blogs:login' %}?next={{ detail_url|urlencode }}"><span aria-hidden="true">♡</span> 点赞 {{ post.like_count }}</a>
+  {% endif %}
+  <span class="activity-chip"><span aria-hidden="true">☆</span> 收藏 {{ post.favorite_count }}</span>
+  <a class="activity-chip" href="{% url 'blogs:post_detail' post.pk %}#comments">评论 {{ post.comment_count }}</a>
+</div>

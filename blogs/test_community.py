@@ -3,11 +3,11 @@ from io import BytesIO
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 from PIL import Image
 
-from .models import BlogPost, Comment, Favorite, Tag
+from .models import BlogPost, Comment, Favorite, Like, Profile, Tag
 
 
 class CommunityTests(TestCase):
@@ -45,6 +45,78 @@ class CommunityTests(TestCase):
             with self.subTest(query=query):
                 response = self.client.get(reverse('blogs:index'), query)
                 self.assertEqual(list(response.context['posts']), expected)
+
+    def test_like_actions_and_independent_public_counts(self):
+        like = self.post_url('update_like')
+        self.assertEqual(self.client.post(like, {'action': 'add'}).status_code, 302)
+        self.client.force_login(self.reader)
+        self.assertEqual(self.client.get(like).status_code, 405)
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.reader)
+        self.assertEqual(csrf_client.post(like, {'action': 'add'}).status_code, 403)
+
+        for _ in range(2):
+            self.client.post(like, {'action': 'add'})
+        self.assertEqual(Like.objects.filter(post=self.post).count(), 1)
+        Like.objects.create(post=self.post, user=self.author)
+        Favorite.objects.create(post=self.post, user=self.reader)
+        for text in ['校园故事', '期待续篇', '雨天要带伞']:
+            Comment.objects.create(post=self.post, author=self.reader, text=text)
+        response = self.client.get(reverse('blogs:index'), {'tag': self.tag.pk})
+        post, = response.context['posts']
+        self.assertEqual((post.like_count, post.favorite_count, post.comment_count), (2, 1, 3))
+        self.assertTrue(post.liked)
+        self.assertContains(response, 'aria-pressed="true"')
+
+        response = self.client.post(like, {'action': 'remove', 'source': 'index', 'tag': self.tag.pk})
+        self.assertEqual(response.url, f'/?tag={self.tag.pk}#post-{self.post.pk}')
+        self.assertEqual(list(Like.objects.filter(post=self.post).values_list('user', flat=True)), [self.author.pk])
+
+    def test_profile_nickname_and_avatar_are_public_and_scoped_to_owner(self):
+        url = reverse('blogs:profile')
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertFalse(Profile.objects.exists())
+        storage = {**settings.STORAGES, 'default': {
+            'BACKEND': 'django.core.files.storage.InMemoryStorage',
+        }}
+        with self.settings(STORAGES=storage):
+            invalid = self.client.post(url, {'nickname': '字' * 41})
+            self.assertIn('nickname', invalid.context['form'].errors)
+            response = self.client.post(url, {
+                'nickname': '银杏同学', 'avatar': self.make_image(), 'user': self.reader.pk,
+            })
+            self.assertRedirects(response, url)
+            profile = Profile.objects.get(user=self.author)
+            self.assertFalse(Profile.objects.filter(user=self.reader).exists())
+            self.client.logout()
+            home = self.client.get(reverse('blogs:index'), {'q': '银杏同学'})
+            self.assertEqual(list(home.context['posts']), [self.post])
+            self.assertContains(home, '银杏同学')
+            self.assertContains(home, profile.avatar.url)
+            with profile.avatar.open('rb') as stored, Image.open(stored) as decoded:
+                self.assertEqual(decoded.size, (512, 256))
+
+    def test_password_requires_current_password_and_keeps_session(self):
+        current = 'Campus-old-pass!328'
+        updated = 'Different-pass!627'
+        self.author.set_password(current)
+        self.author.save()
+        self.client.force_login(self.author)
+        url = reverse('blogs:password_change')
+        fields = {'new_password1': updated, 'new_password2': updated}
+        response = self.client.post(url, {**fields, 'old_password': 'incorrect'})
+        self.assertIn('old_password', response.context['form'].errors)
+        self.author.refresh_from_db()
+        self.assertTrue(self.author.check_password(current))
+        self.assertRedirects(
+            self.client.post(url, {**fields, 'old_password': current}),
+            reverse('blogs:profile'),
+        )
+        self.author.refresh_from_db()
+        self.assertTrue(self.author.check_password(updated))
+        self.assertEqual(int(self.client.session['_auth_user_id']), self.author.pk)
 
     def test_personal_collections_and_idempotent_favorites(self):
         mine = reverse('blogs:my_posts')

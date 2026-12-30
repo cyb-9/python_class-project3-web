@@ -10,6 +10,7 @@
       </a>
     {% endif %}
     <div class="post-text">{{ post.text|truncatechars:150|linebreaksbr }}</div>
+    {% if show_activity %}{% include 'blogs/includes/activity.html' %}{% endif %}
     <div class="post-actions article-actions">
       <a class="edit-link" href="{% url 'blogs:post_detail' post.pk %}">阅读全文</a>
       {% if user.is_authenticated and post.owner_id == user.pk %}

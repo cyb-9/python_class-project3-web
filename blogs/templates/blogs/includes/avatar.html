@@ -1,0 +1,8 @@
+<span class="avatar{% if small %} avatar-small{% endif %}" aria-hidden="true">
+  {% if member.profile.avatar %}
+    <img src="{{ member.profile.avatar.url }}" alt="" width="36" height="36">
+  {% else %}
+    {% firstof member.profile.nickname member.get_username as display_name %}
+    {{ display_name|first|upper }}
+  {% endif %}
+</span>

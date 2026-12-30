@@ -1,4 +1,5 @@
 {% extends 'blogs/base.html' %}
+{% load static %}
 {% block content %}
 {% if not query and not selected_tag %}
 <section class="hero" aria-labelledby="home-title">
@@ -33,3 +34,4 @@
   </aside>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'blogs/home.js' %}" defer></script>{% endblock %}

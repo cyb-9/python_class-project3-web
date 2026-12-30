@@ -1,0 +1,25 @@
+{% extends 'blogs/base.html' %}
+{% block title %}我的信息 · 校园手记{% endblock %}
+{% block content %}
+<section class="personal-page" aria-labelledby="profile-title">
+  <header class="personal-heading"><h1 id="profile-title">我的信息</h1></header>
+  <div class="profile-layout">
+    <section class="detail-paper profile-card">
+      <div class="profile-identity">
+        {% include 'blogs/includes/avatar.html' with member=user %}
+        <div><h2>{% firstof user.profile.nickname user.get_username %}</h2><p>登录用户名：{{ user.get_username }}</p></div>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="account-form">
+        {% csrf_token %}
+        {% include 'blogs/includes/form_fields.html' %}
+        <div class="form-actions"><button class="button" type="submit">保存个人信息</button></div>
+      </form>
+    </section>
+    <aside class="detail-paper profile-card">
+      <h2>账号密码</h2>
+      <p>修改密码时需要验证当前密码。</p>
+      <a class="button button-quiet button-small" href="{% url 'blogs:password_change' %}">修改密码</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -12,6 +12,7 @@
       <figure class="article-image"><img src="{{ post.image.url }}" alt="{{ post.image_alt }}"></figure>
     {% endif %}
     <div class="article-text">{{ post.text|linebreaks }}</div>
+    {% include 'blogs/includes/activity.html' %}
     <div class="article-actions detail-actions">
       {% if user.is_authenticated %}
       <form method="post" action="{% url 'blogs:update_favorite' post.pk %}">
@@ -29,6 +30,17 @@
     </div>
     <details class="share-panel">
       <summary>分享文章</summary>
+      <label for="share-text">文章摘要</label>
+      <textarea id="share-text" readonly rows="4">{{ post.title }}
+作者：{% firstof post.owner.profile.nickname post.owner.get_username %}
+
+{{ post.text|truncatechars:180 }}</textarea>
+      <div class="share-controls">
+        <button type="button" class="button button-small" id="copy-text" hidden>复制文字摘要</button>
+        <button type="button" class="button button-quiet button-small" id="save-card" hidden
+          data-title="{{ post.title }}" data-author="{% firstof post.owner.profile.nickname post.owner.get_username %}"
+          data-excerpt="{{ post.text|truncatechars:180 }}">下载分享卡片</button>
+      </div>
       <label for="share-url">文章链接</label>
       <div class="share-controls">
         <input type="url" id="share-url" value="{{ share_url }}" readonly>
@@ -52,7 +64,8 @@
     {% for comment in comments %}
     <article class="comment">
       <header>
-        <strong>{{ comment.author.get_username }}</strong>
+        {% include 'blogs/includes/avatar.html' with member=comment.author small=True %}
+        <strong>{% firstof comment.author.profile.nickname comment.author.get_username %}</strong>
         <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"Y年m月d日 H:i" }}</time>
       </header>
       <p>{{ comment.text|linebreaksbr }}</p>
