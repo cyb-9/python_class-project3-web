@@ -1,15 +1,17 @@
 from django.contrib import admin
 
-from .models import BlogPost
+from .forms import BlogPostForm
+from .models import BlogPost, Comment, Tag
 
 
 @admin.register(BlogPost)
 class BlogPostAdmin(admin.ModelAdmin):
+    form = BlogPostForm
     list_display = ('title', 'owner', 'date_added')
     list_filter = ('date_added', 'owner')
     search_fields = ('title', 'text', 'owner__username')
     readonly_fields = ('date_added',)
-    fields = ('title', 'text', 'date_added')
+    fields = ('title', 'text', 'tags', 'image', 'image_alt', 'date_added')
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request).select_related('owner')
@@ -34,3 +36,16 @@ class BlogPostAdmin(admin.ModelAdmin):
         return allowed and (
             obj is None or request.user.is_superuser or obj.owner_id == request.user.pk
         )
+
+
+admin.site.register(Tag)
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'post', 'author', 'created_at')
+    search_fields = ('text', 'post__title', 'author__username')
+    list_select_related = ('post', 'author')
+
+    def has_add_permission(self, request):
+        return False

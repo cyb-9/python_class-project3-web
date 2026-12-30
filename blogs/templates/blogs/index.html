@@ -1,5 +1,6 @@
 {% extends 'blogs/base.html' %}
 {% block content %}
+{% if not query and not selected_tag %}
 <section class="hero" aria-labelledby="home-title">
   <div class="hero-copy">
     <span class="section-label"><span class="status-dot" aria-hidden="true"></span>一个属于我们的写作角落</span>
@@ -9,21 +10,22 @@
   </div>
   {% include 'blogs/includes/notebook.html' %}
 </section>
+{% endif %}
 <div class="community-layout">
   <section id="articles" class="reading-room" aria-labelledby="articles-title">
     <div class="section-heading"><div><span class="section-label">每一篇，都有自己的声音</span><h2 id="articles-title">文章广场 <span class="count">{{ posts|length }} 篇</span></h2></div><span class="sort-note">按发布时间 · 从早到晚</span></div>
-    <div class="posts">
-      {% for post in posts %}
-      <article class="post" id="post-{{ post.pk }}">
-        <div class="post-meta"><span class="avatar" aria-hidden="true">{{ post.owner.get_username|first|upper }}</span><div class="author-info"><span class="author-name">{{ post.owner.get_username }}</span><time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年m月d日 H:i" }}</time></div>{% if user.is_authenticated and post.owner_id == user.pk %}<span class="own-badge">我的文章</span>{% endif %}</div>
-        <h3>{{ post.title }}</h3>
-        <div class="post-text">{{ post.text|linebreaksbr }}</div>
-        {% if user.is_authenticated and post.owner_id == user.pk %}<div class="post-actions"><a class="edit-link" href="{% url 'blogs:edit_post' post.pk %}">编辑文章 <span aria-hidden="true">↗</span></a></div>{% endif %}
-      </article>
-      {% empty %}
-      <div class="empty-state"><span class="empty-symbol" aria-hidden="true">✎</span><h3>还没有文章</h3><p>不必等一个特别的日子。<br>从今天的一件小事开始，写下这里的第一篇。</p><a class="button" href="{% url 'blogs:new_post' %}">写第一篇文章</a></div>
-      {% endfor %}
-    </div>
+    <form method="get" action="{% url 'blogs:index' %}#articles" class="search-form" role="search">
+      <label for="article-query">搜索文章</label>
+      <input id="article-query" name="q" type="search" value="{{ query }}" maxlength="120" placeholder="标题、正文或作者">
+      <label for="article-tag">标签</label>
+      <select id="article-tag" name="tag">
+        <option value="">全部标签</option>
+        {% for tag in tags %}<option value="{{ tag.pk }}"{% if tag == selected_tag %} selected{% endif %}>{{ tag.name }}</option>{% endfor %}
+      </select>
+      <button class="button button-small">搜索</button>
+      {% if query or selected_tag %}<a href="{% url 'blogs:index' %}#articles">清除筛选</a>{% endif %}
+    </form>
+    {% include 'blogs/includes/post_list.html' %}
   </section>
   <aside class="community-sidebar" aria-label="社区介绍与写作提示">
     <section class="welcome-note"><span class="note-tab">写给路过的你</span><h2>小小日常，<br>也值得被看见。</h2><p>这里没有标准答案。写一次尝试、一点收获，或一个还没想明白的问题。</p><div class="note-line"></div><p class="note-signature">让文字，成为相遇的开始。</p></section>

@@ -6,10 +6,24 @@
 <div class="editor-heading"><div><span class="section-label">给想法一点生长的空间</span><h1>{% if editing %}再打磨一下这篇记录。{% else %}今天，想写点什么？{% endif %}</h1></div><span class="public-badge"><span class="status-dot" aria-hidden="true"></span>公开发布</span></div>
 <div class="editor-layout">
   <section class="editor-paper" aria-label="{% if editing %}编辑文章{% else %}新增文章{% endif %}">
-    <form method="post" class="editor-form">
+    <form method="post" enctype="multipart/form-data" class="editor-form">
       {% csrf_token %}{{ form.non_field_errors }}
       <div class="editor-title-field"><div class="field-heading"><label for="{{ form.title.id_for_label }}">文章标题</label><span class="field-counter" id="title-count">最多 200 字</span></div>{{ form.title.errors }}{{ form.title }}</div>
       <div class="editor-body-field"><label for="{{ form.text.id_for_label }}">正文</label>{{ form.text.errors }}{{ form.text }}</div>
+      <fieldset class="editor-options">
+        <legend>文章标签</legend>
+        {{ form.tags.errors }}{{ form.tags }}
+      </fieldset>
+      <div class="editor-options">
+        <div class="form-field">
+          {{ form.image.label_tag }}{{ form.image }}{{ form.image.errors }}
+          <div class="helptext" id="{{ form.image.auto_id }}_helptext">{{ form.image.help_text }}</div>
+        </div>
+        <div class="form-field">
+          {{ form.image_alt.label_tag }}{{ form.image_alt }}{{ form.image_alt.errors }}
+          <div class="helptext">发布配图时，请描述画面内容，方便使用屏幕阅读器的读者理解。</div>
+        </div>
+      </div>
       <div class="editor-status"><span>作者：{{ user.get_username }}</span><span id="body-count">写下你的第一句话吧</span></div>
       <div class="form-actions"><button class="button" type="submit">{% if editing %}保存修改{% else %}发布文章{% endif %} <span aria-hidden="true">↗</span></button><a class="button button-quiet" href="{% url 'blogs:index' %}">取消，返回首页</a></div>
     </form>

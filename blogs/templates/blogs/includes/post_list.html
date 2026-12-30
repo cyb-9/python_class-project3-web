@@ -1,0 +1,39 @@
+<div class="posts">
+  {% for post in posts %}
+  <article class="post" id="post-{{ post.pk }}">
+    {% include 'blogs/includes/post_meta.html' %}
+    <h3><a class="post-title-link" href="{% url 'blogs:post_detail' post.pk %}">{{ post.title }}</a></h3>
+    {% include 'blogs/includes/tags.html' %}
+    {% if post.image %}
+      <a class="thumbnail-link" href="{% url 'blogs:post_detail' post.pk %}" aria-label="阅读《{{ post.title }}》">
+        <img src="{{ post.image.url }}" alt="{{ post.image_alt }}" loading="lazy">
+      </a>
+    {% endif %}
+    <div class="post-text">{{ post.text|truncatechars:150|linebreaksbr }}</div>
+    <div class="post-actions article-actions">
+      <a class="edit-link" href="{% url 'blogs:post_detail' post.pk %}">阅读全文</a>
+      {% if user.is_authenticated and post.owner_id == user.pk %}
+        <a class="edit-link" href="{% url 'blogs:edit_post' post.pk %}">编辑文章</a>
+      {% endif %}
+      {% if is_favorites %}
+      <form method="post" action="{% url 'blogs:update_favorite' post.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="remove">
+        <input type="hidden" name="source" value="collection">
+        <button type="submit" class="link-button">取消收藏</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div class="empty-state">
+    {% if query or selected_tag %}
+      <h3>没有符合条件的文章</h3><p>换一个关键词或标签试试。</p>
+    {% elif is_favorites %}
+      <h3>还没有收藏</h3><a class="button" href="{% url 'blogs:index' %}#articles">去文章广场</a>
+    {% else %}
+      <h3>还没有文章</h3><a class="button" href="{% url 'blogs:new_post' %}">写第一篇文章</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>

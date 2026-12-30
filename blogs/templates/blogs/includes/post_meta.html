@@ -1,0 +1,8 @@
+<div class="post-meta">
+  <span class="avatar" aria-hidden="true">{{ post.owner.get_username|first|upper }}</span>
+  <div class="author-info">
+    <span class="author-name">{{ post.owner.get_username }}</span>
+    <time datetime="{{ post.date_added|date:'c' }}">{{ post.date_added|date:"Y年m月d日 H:i" }}</time>
+  </div>
+  {% if user.is_authenticated and post.owner_id == user.pk %}<span class="own-badge">我的文章</span>{% endif %}
+</div>

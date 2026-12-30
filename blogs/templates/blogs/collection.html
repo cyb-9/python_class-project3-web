@@ -1,0 +1,11 @@
+{% extends 'blogs/base.html' %}
+{% block title %}{% if is_favorites %}我的收藏{% else %}我的手记{% endif %} · 校园手记{% endblock %}
+{% block content %}
+<section class="personal-page" aria-labelledby="collection-title">
+  <header class="personal-heading">
+    <h1 id="collection-title">{% if is_favorites %}我的收藏{% else %}我的手记{% endif %} <span class="count">{{ posts|length }} 篇</span></h1>
+    {% if not is_favorites %}<a class="button button-small" href="{% url 'blogs:new_post' %}">写文章</a>{% endif %}
+  </header>
+  {% include 'blogs/includes/post_list.html' %}
+</section>
+{% endblock %}
