@@ -100,7 +100,6 @@ python -m venv web_py_env
 
 手机端自动变为单栏；装饰性笔记本由本地 CSS 绘制，无外部图片、字体 CDN 或前端构建依赖。表单支持键盘操作、可见焦点、错误提示及减少动态效果的系统偏好。标题与正文字数提示由 `editor.js` 增强，禁用 JavaScript 后仍可正常提交。
 
-设计时使用了 [frontend-design 技能](https://github.com/anthropics/skills/tree/main/skills/frontend-design)，技能安装在本机 Codex 目录，不属于应用运行依赖。
 
 ## 结构
 
